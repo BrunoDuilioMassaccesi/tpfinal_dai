@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import {
   View,
   Text,
@@ -14,16 +16,20 @@ import {
   Vibration,
 } from 'react-native';
 
-export default function ReservationForm() {
+export default function ReservationForm({ navigation }) {
   const [name, setName] = useState('');
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [guests, setGuests] = useState('2');
-  const [time, setTime] = useState('20:00');
+  const [date, setDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [time, setTime] = useState(new Date());
+  const [showTimePicker, setShowTimePicker] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   // validation error states
   const [nameError, setNameError] = useState('');
   const [restaurantError, setRestaurantError] = useState('');
   const [guestsError, setGuestsError] = useState('');
+  const [dateError, setDateError] = useState('');
   const [timeError, setTimeError] = useState('');
 
   const restaurants = [
@@ -40,17 +46,18 @@ export default function ReservationForm() {
   ];
 
   // validate and submit inside component so we can access state
-  const validateAndSubmit = () => {
+  const validateAndSubmit = async () => {
     // reset errors
     setNameError('');
     setRestaurantError('');
     setGuestsError('');
-    setTimeError('');
+  setDateError('');
+  setTimeError('');
 
     let valid = true;
     const trimmedName = name.trim();
     const trimmedGuests = String(guests).trim();
-    const trimmedTime = String(time).trim();
+  // Validar que fecha y hora estén seleccionadas
 
     // Name: required, letters and spaces only (including accented chars)
     if (!trimmedName) {
@@ -76,18 +83,51 @@ export default function ReservationForm() {
       valid = false;
     }
 
-    // Time: must contain only digits (user asked horario sean numeros)
-    if (!/^[0-9]+$/.test(trimmedTime)) {
-      setTimeError('El horario debe contener solo números (ej: 20 ó 2000)');
+    // Fecha: debe estar seleccionada
+    if (!date) {
+      setDateError('Debes seleccionar la fecha');
+      valid = false;
+    }
+    if (!time) {
+      setTimeError('Debes seleccionar la hora');
       valid = false;
     }
 
     if (!valid) return;
 
     // success: show confirmation (could be replaced with navigation or API call)
+    // Combinar fecha y hora seleccionados
+    const combinedDate = new Date(date);
+    combinedDate.setHours(time.getHours());
+    combinedDate.setMinutes(time.getMinutes());
+    combinedDate.setSeconds(0);
+    // Guardar reserva en AsyncStorage
+    const reserva = {
+      nombre: trimmedName,
+      restaurante: selectedRestaurant,
+      comensales: trimmedGuests,
+      fecha: date.toLocaleDateString(),
+      hora: `${time.getHours().toString().padStart(2, '0')}:${time.getMinutes().toString().padStart(2, '0')}`,
+    };
+    try {
+      const prev = await AsyncStorage.getItem('reservas');
+      let reservas = [];
+      if (prev) reservas = JSON.parse(prev);
+      reservas.push(reserva);
+      await AsyncStorage.setItem('reservas', JSON.stringify(reservas));
+    } catch (e) {
+      Alert.alert('Error', 'No se pudo guardar la reserva.');
+      return;
+    }
     Alert.alert(
       'Reserva creada',
-      `Nombre: ${trimmedName}\nRestaurante: ${selectedRestaurant}\nComensales: ${trimmedGuests}\nHorario: ${trimmedTime}`
+      `Nombre: ${trimmedName}\nRestaurante: ${selectedRestaurant}\nComensales: ${trimmedGuests}\nFecha: ${date.toLocaleDateString()}\nHora: ${time.getHours().toString().padStart(2, '0')}:${time.getMinutes().toString().padStart(2, '0')}`,
+      [
+        {
+          text: 'OK',
+          onPress: () => navigation.navigate('Calendario', { refresh: true }),
+        },
+      ]
     );
     // vibrate on success: short vibration on Android, default on iOS
     try {
@@ -141,17 +181,68 @@ export default function ReservationForm() {
           />
           {guestsError ? <Text style={styles.errorText}>{guestsError}</Text> : null}
 
-          <Text style={[styles.label, { marginTop: 16 }]}>Horario</Text>
-          <TextInput
-            style={[styles.input, timeError && styles.inputError]}
-            placeholder="20:00"
-            value={time}
-            onChangeText={(text) => {
-              setTime(text);
-              if (timeError) setTimeError('');
-            }}
-          />
+
+          <Text style={[styles.label, { marginTop: 16 }]}>Fecha</Text>
+          <TouchableOpacity
+            style={[styles.input, dateError && styles.inputError, { justifyContent: 'center' }]}
+            onPress={() => setShowDatePicker(true)}
+          >
+            <Text style={{ fontSize: 16 }}>
+              {date ? date.toLocaleDateString() : 'Seleccionar fecha'}
+            </Text>
+          </TouchableOpacity>
+          {dateError ? <Text style={styles.errorText}>{dateError}</Text> : null}
+
+          {showDatePicker && (
+            <DateTimePicker
+              value={date}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              onChange={(event, selectedDate) => {
+                setShowDatePicker(false);
+                if (selectedDate) {
+                  setDate(selectedDate);
+                }
+              }}
+            />
+          )}
+
+          <Text style={[styles.label, { marginTop: 16 }]}>Hora</Text>
+          <TouchableOpacity
+            style={[styles.input, timeError && styles.inputError, { justifyContent: 'center' }]}
+            onPress={() => setShowTimePicker(true)}
+          >
+            <Text style={{ fontSize: 16 }}>
+              {time ? `${time.getHours().toString().padStart(2, '0')}:${time.getMinutes().toString().padStart(2, '0')}` : 'Seleccionar hora'}
+            </Text>
+          </TouchableOpacity>
           {timeError ? <Text style={styles.errorText}>{timeError}</Text> : null}
+
+          {showTimePicker && (
+            <DateTimePicker
+              value={time}
+              mode="time"
+              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              minuteInterval={30}
+              is24Hour={true}
+              onChange={(event, selectedTime) => {
+                setShowTimePicker(false);
+                if (selectedTime) {
+                  // Redondear a 30 minutos
+                  const rounded = new Date(selectedTime);
+                  const mins = rounded.getMinutes();
+                  rounded.setSeconds(0);
+                  if (mins < 15) rounded.setMinutes(0);
+                  else if (mins < 45) rounded.setMinutes(30);
+                  else {
+                    rounded.setMinutes(0);
+                    rounded.setHours(rounded.getHours() + 1);
+                  }
+                  setTime(rounded);
+                }
+              }}
+            />
+          )}
 
           <TouchableOpacity style={styles.submit} onPress={() => validateAndSubmit()}>
             <Text style={styles.submitText}>Reservar</Text>
