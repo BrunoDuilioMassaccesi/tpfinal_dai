@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, FlatList } from 'react-native';
+import { View, Text, StyleSheet, SafeAreaView, FlatList, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Calendar } from 'react-native-calendars';
 
-export default function CalendarioScreen() {
+export default function CalendarioScreen({ navigation }) {
   const [markedDates, setMarkedDates] = useState({});
   const [selectedDate, setSelectedDate] = useState(null);
   const [reservas, setReservas] = useState([]);
@@ -76,6 +76,16 @@ export default function CalendarioScreen() {
               <Text style={styles.cardDetail}>Nombre: <Text style={styles.bold}>{item.nombre}</Text></Text>
               <Text style={styles.cardDetail}>Comensales: {item.comensales}</Text>
               <Text style={styles.cardDetail}>Hora: {item.hora}</Text>
+              <TouchableOpacity
+                style={styles.goButton}
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate('Mapa', {
+                  restaurante: item.restaurante,
+                  direccion: item.restaurante,
+                })}
+              >
+                <Text style={styles.goButtonText}>Ir al restaurante</Text>
+              </TouchableOpacity>
             </View>
           )}
         />
@@ -103,4 +113,21 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 18, fontWeight: '700', marginBottom: 6, color: '#FF6B35' },
   cardDetail: { fontSize: 15, marginBottom: 2, color: '#444' },
   bold: { fontWeight: '700', color: '#222' },
+  goButton: {
+    marginTop: 12,
+    backgroundColor: '#FF6B35',
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    shadowColor: '#FF6B35',
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  goButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 16,
+    letterSpacing: 1,
+  },
 });
