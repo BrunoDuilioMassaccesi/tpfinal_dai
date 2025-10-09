@@ -1,27 +1,18 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  Image,
-  SafeAreaView,
-} from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import ReservationForm from './screens/ReservationForm';
+import CalendarioScreen from './screens/CalendarioScreen';
+import MapaScreen from './screens/MapaScreen';
 
-export default function App() {
-  const [showForm, setShowForm] = useState(false);
-
-  if (showForm) {
-    return <ReservationForm />;
-  }
-
+function HomeTab({ navigation }) {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.header}>
-          {/* Logo placeholder - replace with an image in assets for production */}
           <View style={styles.logoContainer}>
             <Text style={styles.logoEmoji}>🍽️</Text>
           </View>
@@ -30,21 +21,78 @@ export default function App() {
             <Text style={styles.subtitle}>Reserva tu mesa en segundos</Text>
           </View>
         </View>
-
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>Encuentra los mejores restaurantes cerca tuyo</Text>
           <Text style={styles.heroText} numberOfLines={3}>
             Explora, elige el horario y reserva al instante. Integración con mapas, calendario y notificaciones.
           </Text>
         </View>
-
-        <TouchableOpacity style={styles.ctaButton} activeOpacity={0.8} onPress={() => setShowForm(true)}>
+        <TouchableOpacity
+          style={styles.ctaButton}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('Formulario')}
+        >
           <Text style={styles.ctaText}>Comenzar</Text>
         </TouchableOpacity>
-
-        <StatusBar style="dark" />
       </View>
     </SafeAreaView>
+  );
+}
+
+const Tab = createBottomTabNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator
+  initialRouteName="Inicio"
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarShowLabel: true,
+          tabBarActiveTintColor: '#FF6B35',
+          tabBarInactiveTintColor: '#888',
+          tabBarStyle: {
+            backgroundColor: '#fff',
+            borderTopLeftRadius: 18,
+            borderTopRightRadius: 18,
+            height: 68,
+            paddingBottom: 10,
+            shadowColor: '#000',
+            shadowOpacity: 0.08,
+            shadowRadius: 8,
+            elevation: 8,
+          },
+          tabBarIcon: ({ color, size, focused }) => {
+            if (route.name === 'Formulario') {
+              return <MaterialCommunityIcons name={focused ? 'form-select' : 'form-textbox'} size={28} color={color} />;
+            } else if (route.name === 'Reservas') {
+              return <Ionicons name={focused ? 'list-circle' : 'list-circle-outline'} size={28} color={color} />;
+            } else if (route.name === 'Mapa') {
+              return <MaterialCommunityIcons name={focused ? 'map-marker-radius' : 'map-marker-outline'} size={28} color={color} />;
+            }
+            return null;
+          },
+          tabBarLabelStyle: {
+            fontWeight: '700',
+            fontSize: 13,
+            marginBottom: 4,
+          },
+        })}
+      >
+        <Tab.Screen name="Inicio" component={HomeTab} options={{ tabBarLabel: 'Inicio',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialCommunityIcons name={focused ? 'home' : 'home-outline'} size={28} color={color} />
+          )
+        }} />
+  <Tab.Screen name="Formulario" component={ReservationForm} options={{ tabBarLabel: 'Formulario' }} />
+        <Tab.Screen name="Calendario" component={CalendarioScreen} options={{ tabBarLabel: 'Calendario',
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialCommunityIcons name={focused ? 'calendar-month' : 'calendar-outline'} size={28} color={color} />
+          )
+        }} />
+        <Tab.Screen name="Mapa" component={MapaScreen} options={{ tabBarLabel: 'Mapa' }} />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
 
