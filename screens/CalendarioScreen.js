@@ -15,10 +15,8 @@ export default function CalendarioScreen({ navigation }) {
       let reservasArr = [];
       if (data) reservasArr = JSON.parse(data);
       setReservas(reservasArr);
-      // Marcar fechas con reservas
       const marks = {};
       reservasArr.forEach(r => {
-        // Suponiendo formato dd/mm/yyyy
         const [day, month, year] = r.fecha.split('/');
         const iso = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
         marks[iso] = {
@@ -37,7 +35,6 @@ export default function CalendarioScreen({ navigation }) {
       setFiltered([]);
       return;
     }
-    // Filtrar reservas del día seleccionado
     const filtered = reservas.filter(r => {
       const [day, month, year] = r.fecha.split('/');
       const iso = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;

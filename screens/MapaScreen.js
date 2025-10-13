@@ -13,26 +13,22 @@ export default function MapaScreen({ route }) {
   const [loading, setLoading] = useState(true);
   const mapRef = useRef(null);
 
-  // Geocodificar dirección del restaurante
   useEffect(() => {
     (async () => {
       setLoading(true);
       try {
-        // Solicitar permisos explícitos para Android
         let { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== 'granted') {
           alert('Permiso de ubicación denegado. Activa los permisos ACCESS_FINE_LOCATION y ACCESS_COARSE_LOCATION en la configuración de la app.');
           setLoading(false);
           return;
         }
-        // Ubicación usuario
         let loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
         if (loc && loc.coords) {
           setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
         } else {
           setUserLocation(null);
         }
-        // Geocodificar dirección restaurante
         let geo = await Location.geocodeAsync(direccion);
         if (geo && geo.length > 0) {
           setRestauranteLocation({ latitude: geo[0].latitude, longitude: geo[0].longitude });

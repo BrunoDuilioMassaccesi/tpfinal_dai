@@ -45,9 +45,7 @@ export default function ReservationForm({ navigation }) {
     'Roldan',
   ];
 
-  // validate and submit inside component so we can access state
   const validateAndSubmit = async () => {
-    // reset errors
     setNameError('');
     setRestaurantError('');
     setGuestsError('');
@@ -57,9 +55,7 @@ export default function ReservationForm({ navigation }) {
     let valid = true;
     const trimmedName = name.trim();
     const trimmedGuests = String(guests).trim();
-  // Validar que fecha y hora estén seleccionadas
 
-    // Name: required, letters and spaces only (including accented chars)
     if (!trimmedName) {
       setNameError('El nombre es obligatorio');
       valid = false;
@@ -68,13 +64,11 @@ export default function ReservationForm({ navigation }) {
       valid = false;
     }
 
-    // Restaurant: required
     if (!selectedRestaurant) {
       setRestaurantError('Seleccioná un restaurante');
       valid = false;
     }
 
-    // Guests: must be integer number > 0
     if (!/^[0-9]+$/.test(trimmedGuests)) {
       setGuestsError('La cantidad debe ser un número entero');
       valid = false;
@@ -83,7 +77,6 @@ export default function ReservationForm({ navigation }) {
       valid = false;
     }
 
-    // Fecha: debe estar seleccionada
     if (!date) {
       setDateError('Debes seleccionar la fecha');
       valid = false;
@@ -95,13 +88,10 @@ export default function ReservationForm({ navigation }) {
 
     if (!valid) return;
 
-    // success: show confirmation (could be replaced with navigation or API call)
-    // Combinar fecha y hora seleccionados
     const combinedDate = new Date(date);
     combinedDate.setHours(time.getHours());
     combinedDate.setMinutes(time.getMinutes());
     combinedDate.setSeconds(0);
-    // Guardar reserva en AsyncStorage
     const reserva = {
       nombre: trimmedName,
       restaurante: selectedRestaurant,
@@ -129,7 +119,6 @@ export default function ReservationForm({ navigation }) {
         },
       ]
     );
-    // vibrate on success: short vibration on Android, default on iOS
     try {
       if (Platform.OS === 'android') {
         Vibration.vibrate(200);
@@ -137,7 +126,6 @@ export default function ReservationForm({ navigation }) {
         Vibration.vibrate();
       }
     } catch (e) {
-      // ignore vibration errors
     }
   };
 
@@ -228,7 +216,6 @@ export default function ReservationForm({ navigation }) {
               onChange={(event, selectedTime) => {
                 setShowTimePicker(false);
                 if (selectedTime) {
-                  // Redondear a 30 minutos
                   const rounded = new Date(selectedTime);
                   const mins = rounded.getMinutes();
                   rounded.setSeconds(0);
@@ -281,7 +268,6 @@ export default function ReservationForm({ navigation }) {
   );
 }
 
-// (validateAndSubmit is implemented inside the component)
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F7F5FF' },
